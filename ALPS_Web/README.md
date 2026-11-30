@@ -5,6 +5,8 @@ It runs on your computer for the pilot and deploys to Vercel without code change
 
 ## Set up (first time only)
 
+The short version is below. The full guide, covering the database address, Turso and the admin password, is in [SETUP.md](SETUP.md).
+
 ```bash
 cd ALPS_Web
 npm install
@@ -147,6 +149,7 @@ Vercel cannot keep a SQLite file, so production uses **Turso** (hosted SQLite, f
 | `scripts/convert_items.py` | Converts the spreadsheets into the item bank |
 | `scripts/pilot.mjs` | Starts the pilot server and prints the QR code |
 | `tests/e2e/` | End-to-end tests (Playwright) |
+| `SETUP.md` | Settings, database and admin page: how to set them up |
 | `docs/architecture.md` | Diagrams of how the pieces connect |
 | `docs/deployment.md` | Setting up GitHub checks, Vercel and Turso |
 | `var/log/` | Access and error logs (not committed) |
