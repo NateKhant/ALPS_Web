@@ -75,7 +75,7 @@ Two files are written to `var/log/` (change the folder with `LOG_DIR` in `.env`)
 
 | Where | What |
 |---|---|
-| `../Item Draft/*.xlsx` | The spreadsheets the researcher edits. This is the source. |
+| `../Item Draft/*.xlsx` | The spreadsheets the researcher edits. This is the source. They are not kept in the repository; put them in an `Item Draft` folder next to `ALPS_Web` when you need to regenerate. |
 | `content/item-bank.json` | Generated from the spreadsheets: Part A, Part B and the answer key in one file. |
 
 To change the items, edit the spreadsheets, then:

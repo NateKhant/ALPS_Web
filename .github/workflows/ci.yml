@@ -44,7 +44,10 @@ jobs:
 
       # The item bank is generated from the spreadsheets. This fails if someone edited a
       # spreadsheet and forgot to run `npm run items`, or edited the generated file by hand.
+      # The spreadsheets are kept outside the repository, so the step is skipped unless
+      # they are committed again.
       - name: Item bank matches the spreadsheets
+        if: hashFiles('Item Draft/*.xlsx') != ''
         run: |
           npm run items
           git diff --exit-code -- content/item-bank.json

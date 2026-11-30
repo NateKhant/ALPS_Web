@@ -98,7 +98,7 @@ Steps only move forward. Students can't return to earlier steps, and the browser
 - **TypeScript pinned to version 6.** Version 7 is out, but the linter's TypeScript support does not work with it yet. Move to 7 when `typescript-eslint` supports it.
 - **Test suite:** the one-off functional test is now a Playwright suite in `tests/e2e/` (23 tests, `npm run test:e2e`). It runs against its own copy of the app with an empty database in a temporary folder.
 - **CI:** `.github/workflows/ci.yml` at the top of the repository runs lint, type-check, an item-bank check, build and the tests on every pull request and push to `main`.
-  - The item-bank check regenerates `content/item-bank.json` from the spreadsheets and fails if it differs from the committed file.
+  - The item-bank check regenerates `content/item-bank.json` from the spreadsheets and fails if it differs from the committed file. The spreadsheets were removed from the repository on 2026-11-30, so the check is skipped unless they are committed again.
   - CI needs no secrets.
 - **Hosting decision:** Vercel for the site, Turso (hosted SQLite) for the database, with separate databases for production and preview. Aiven was considered and dropped because it has no SQLite, so it would mean moving to PostgreSQL. Setup steps are in `docs/deployment.md`.
 
