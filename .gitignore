@@ -1,0 +1,5 @@
+.DS_Store
+.Rhistory
+.RData
+# Office lock files created while a spreadsheet or deck is open
+~$*

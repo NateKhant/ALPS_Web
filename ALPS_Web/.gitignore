@@ -1,6 +1,27 @@
+# Dependencies and build output
 node_modules/
+.next/
+out/
 dist/
-data/*.db*
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets: only .env.example is committed
 .env
+.env.*
+!.env.example
+
+# Collected data (SQLite files) and log files
+data/*.db*
+var/
+
+# Deployment and OS / editor noise
 .vercel
 .DS_Store
+.Rhistory
+.RData
+*.log
+
+# Test output
+playwright-report/
+test-results/
