@@ -1,29 +1,39 @@
 {
   "name": "alps-web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "ALPS: AI Literacy for Students - assessment website",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "pilot": "next build && node scripts/pilot.mjs",
     "items": "python3 scripts/convert_items.py",
-    "dev": "concurrently -k -n api,web \"node --env-file-if-exists=.env --watch local-server.js --api-only\" \"vite\"",
-    "build": "vite build",
-    "pilot": "vite build && node --env-file-if-exists=.env local-server.js",
-    "start": "node --env-file-if-exists=.env local-server.js"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "next build && playwright test",
+    "check": "npm run lint && npm run typecheck && npm run test:e2e"
   },
   "engines": {
-    "node": ">=20.6"
+    "node": ">=20.9"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
-    "express": "^5.3.0",
+    "next": "^16.4.6",
     "qrcode-terminal": "^0.12.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^6.3.0",
-    "concurrently": "^10.0.7",
-    "vite": "^8.4.0"
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "typescript": "^6.0.3"
   }
 }

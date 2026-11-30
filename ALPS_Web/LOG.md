@@ -78,6 +78,7 @@ Steps only move forward. Students can't return to earlier steps, and the browser
 **Admin:** `/admin`, password-protected (`ADMIN_PASSWORD`). Shows how many students started and completed, median time and mean total. Offers Wide and Long CSV downloads.
 
 ### 2026-11-29: Technology
+*Superseded in part by v0.2.0 (see the change log): the app is now a single Next.js project.*
 - React (Vite) frontend and SQLite (via `@libsql/client`), as the DevOps friend suggested.
 - **Vercel note:** Vercel's filesystem doesn't keep files, so a SQLite file can't be stored there.
   - Local pilot: `data/alps.db` file.
@@ -91,6 +92,43 @@ Steps only move forward. Students can't return to earlier steps, and the browser
 ---
 
 ## Change log
+
+### 2026-11-30: linter, test suite, CI
+- **Linter:** ESLint with the Next.js rules (`npm run lint`). One rule is turned off: the one that wants quotes in page text written as `&quot;`.
+- **TypeScript pinned to version 6.** Version 7 is out, but the linter's TypeScript support does not work with it yet. Move to 7 when `typescript-eslint` supports it.
+- **Test suite:** the one-off functional test is now a Playwright suite in `tests/e2e/` (23 tests, `npm run test:e2e`). It runs against its own copy of the app with an empty database in a temporary folder.
+- **CI:** `.github/workflows/ci.yml` at the top of the repository runs lint, type-check, an item-bank check, build and the tests on every pull request and push to `main`.
+  - The item-bank check regenerates `content/item-bank.json` from the spreadsheets and fails if it differs from the committed file.
+  - CI needs no secrets.
+- **Hosting decision:** Vercel for the site, Turso (hosted SQLite) for the database, with separate databases for production and preview. Aiven was considered and dropped because it has no SQLite, so it would mean moving to PostgreSQL. Setup steps are in `docs/deployment.md`.
+
+### 2026-11-30: save indicator, logging, functional test
+- **Save indicator:** a status line under the header during the test says the answers are saved on this device. It turns into a warning when the browser cannot store anything (private mode, storage blocked or full), which used to fail silently.
+- **Logging:** `var/log/access.log` (one line per API request) and `var/log/error.log` (refused requests with the reason, server failures with a stack trace, errors from students' browsers). The folder is set with `LOG_DIR`. No password, answers or IP addresses are logged. Details in the README.
+  - New endpoint `POST /api/client-error`, used by the browser to report its own errors.
+- **Functional test:** 105 checks, all passing, run in headless Chrome at phone size against a copy of the app with its own empty SQLite database.
+  - Student flow: form validation, Part A, all 40 Part B items with planned right, wrong and IDK answers, flag, palette, review, results.
+  - Saving: values restored after reload at each step, answering with the connection off, a failed submit that keeps the answers and succeeds on retry, the 12-hour expiry.
+  - Database: every stored value compared with what was entered, including option letters, confidence, positions, option order, change counts and timing.
+  - Server rules: repeat submit cannot overwrite, incomplete or invalid submissions rejected, unknown session, malformed request.
+  - Admin: wrong and correct password, statistics compared with the database, both CSV files compared value by value, log out.
+  - Answer key absent from the page and its scripts. Log files written with the expected lines.
+- **Known gap confirmed by the test:** the same browser can start a second test after finishing. Repeat attempts are not blocked.
+
+### 2026-11-30: v0.2.0, restructured as one Next.js app
+- **Why:** the first version wired React (Vite), Express and Vercel functions together by hand, in four separate places. More features are planned, so everything now sits in one framework with one layout.
+- **Framework:** Next.js (App Router) with TypeScript. Pages and API live in `src/app/`. `api/`, `server/`, `local-server.js`, `vercel.json` and the Vite files are gone.
+- **API contract:** every endpoint is described once in `src/contracts/endpoints.ts`. The server validates input and output against it, and the browser calls it through `callApi()`. Addresses did not change (`/api/start`, `/api/submit`, `/api/admin/stats`, `/api/admin/export`).
+- **Settings:** the admin password and database location come from `.env` (`ADMIN_PASSWORD`, `DATABASE_URL`, `DATABASE_AUTH_TOKEN`), read in one place, `src/server/env.ts`. `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` were renamed to the two `DATABASE_` names.
+- **Item bank:** the two generated JavaScript files (`src/data/items.js`, `server/key.js`) are replaced by one file, `content/item-bank.json`, holding the items and the answer key. It is read on the server only, and the browser receives a copy without the answers. Checked: the content is identical to v0.1.0, and the answer key is not in the page or the browser bundle.
+- **Item bank version:** the file has a `version` (a fingerprint of its content). It is saved with each response in a new `item_bank_version` column and added as the last column of the wide CSV. Existing databases get the column automatically.
+- **Behaviour changes:**
+  - Submissions are checked more strictly (for example, counts must be whole numbers). Fields the app does not know are dropped rather than stored.
+  - An unknown export format now returns an error instead of falling back to wide.
+  - If a student's saved data lacks an item (a later item revision), the export leaves those cells blank instead of failing.
+- **Tested:**
+  - API: start, submit, scoring, repeat submit, rejected incomplete submissions, admin password, both CSV exports.
+  - Headless Chrome at phone size (390×844): full run from Start to Results, IDK disables confidence, Next blocked until confidence is given, reload resumes on the same question, flag and review, admin login.
 
 ### 2026-11-29: v0.1.0, first working version
 - Created `Research/ALPS_Web/`. Built all pages, the API, the database, CSV export and the admin page.
@@ -114,4 +152,4 @@ Steps only move forward. Students can't return to earlier steps, and the browser
 - Researcher tries the full flow on a phone and on a laptop. Collect wording changes.
 - Decide the open questions above (non-users and Part A, consent page).
 - Run a small dry run on the LAN (2–3 phones) before the real pilot. Check the Wi-Fi allows device-to-device connections.
-- Before going online: set up Turso and Vercel, and consider limiting repeated submissions from the same device.
+- Before going online: create the Turso and Vercel accounts and follow `docs/deployment.md`. Decide how to stop repeat attempts (one-time codes, or a scrambled student ID).
